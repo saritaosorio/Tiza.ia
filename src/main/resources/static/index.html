@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tiza.ia - Asesor jurídico escolar con inteligencia artificial para directivos docentes.">
+    <meta name="theme-color" content="#1e3a2f">
+    <title>Tiza.ia - Asesor Jurídico Escolar</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e3a2f'/%3E%3Crect x='7' y='14' width='18' height='5' rx='2.5' transform='rotate(-30 16 16.5)' fill='%23f4f6f4'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- ============================================================
+         Vista de autenticación (login / registro)
+         ============================================================ -->
+    <main id="auth-view" class="auth-view" hidden>
+        <section class="auth-card" aria-labelledby="auth-title">
+            <div class="brand brand--centered">
+                <span class="brand__mark" aria-hidden="true"></span>
+                <div>
+                    <p class="brand__name">Tiza.ia</p>
+                    <p class="brand__tagline">Asesor Jurídico Escolar</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs" role="tablist" aria-label="Tipo de acceso">
+                <button type="button" class="auth-tabs__tab is-active" id="tab-login" role="tab"
+                        aria-selected="true" aria-controls="auth-form" data-mode="login">Iniciar sesión</button>
+                <button type="button" class="auth-tabs__tab" id="tab-register" role="tab"
+                        aria-selected="false" aria-controls="auth-form" data-mode="register">Crear cuenta</button>
+            </div>
+
+            <h1 id="auth-title" class="auth-card__title">Bienvenido de nuevo</h1>
+            <p id="auth-subtitle" class="auth-card__subtitle">Ingrese para continuar con sus consultas jurídicas.</p>
+
+            <form id="auth-form" class="auth-form" novalidate>
+                <div class="field">
+                    <label for="auth-email">Correo electrónico</label>
+                    <input id="auth-email" name="email" type="email" autocomplete="email"
+                           placeholder="rector@institucion.edu.co" required maxlength="255">
+                </div>
+
+                <div class="field">
+                    <label for="auth-password">Contraseña</label>
+                    <input id="auth-password" name="password" type="password" autocomplete="current-password"
+                           placeholder="Mínimo 8 caracteres" required minlength="8" maxlength="72">
+                </div>
+
+                <div class="field" id="field-institucion" hidden>
+                    <label for="auth-institucion">Institución educativa</label>
+                    <input id="auth-institucion" name="institucion" type="text" autocomplete="organization"
+                           placeholder="Institución Educativa ..." maxlength="255">
+                </div>
+
+                <p id="auth-error" class="form-error" role="alert" hidden></p>
+
+                <button type="submit" id="auth-submit" class="btn btn--primary btn--block">Iniciar sesión</button>
+            </form>
+
+            <p class="auth-card__note">
+                La orientación de Tiza.ia no sustituye la asesoría de un abogado.
+            </p>
+        </section>
+    </main>
+
+    <!-- ============================================================
+         Aplicación principal (sidebar + chat)
+         ============================================================ -->
+    <div id="app-view" class="app" hidden>
+
+        <aside id="sidebar" class="sidebar" aria-label="Menú lateral">
+            <div class="sidebar__header">
+                <div class="brand">
+                    <span class="brand__mark" aria-hidden="true"></span>
+                    <div>
+                        <p class="brand__name">Tiza.ia</p>
+                        <p class="brand__tagline">Asesor Jurídico Escolar</p>
+                    </div>
+                </div>
+                <button type="button" id="sidebar-close" class="icon-btn sidebar__close" aria-label="Cerrar menú">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                </button>
+            </div>
+
+            <section class="profile" aria-label="Perfil de usuario">
+                <div class="profile__avatar" id="profile-avatar" aria-hidden="true"></div>
+                <div class="profile__info">
+                    <p class="profile__email" id="profile-email"></p>
+                    <p class="profile__institution" id="profile-institution"></p>
+                    <span class="badge" id="profile-plan">Plan Básico</span>
+                </div>
+            </section>
+
+            <button type="button" id="new-query-btn" class="btn btn--primary btn--block">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                Nueva Consulta
+            </button>
+
+            <nav class="history" aria-labelledby="history-title">
+                <h2 class="history__title" id="history-title">Historial de consultas</h2>
+                <p id="history-status" class="history__status" hidden></p>
+                <ul id="history-list" class="history__list"></ul>
+            </nav>
+
+            <button type="button" id="logout-btn" class="btn btn--ghost btn--block">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                Cerrar sesión
+            </button>
+        </aside>
+
+        <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+        <main class="chat" aria-label="Conversación">
+            <header class="chat__topbar">
+                <button type="button" id="sidebar-open" class="icon-btn" aria-label="Abrir menú" aria-controls="sidebar" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                </button>
+                <p class="chat__topbar-title">Tiza.ia</p>
+            </header>
+
+            <div id="chat-scroll" class="chat__scroll">
+                <section id="welcome" class="welcome" aria-labelledby="welcome-title">
+                    <span class="welcome__mark" aria-hidden="true"></span>
+                    <h1 id="welcome-title" class="welcome__title">¿En qué le puedo orientar hoy?</h1>
+                    <p class="welcome__text">
+                        Consulte sobre normativa educativa colombiana: convivencia escolar, régimen docente,
+                        derechos de los estudiantes y gestión institucional.
+                    </p>
+                    <div class="suggestions" role="list">
+                        <button type="button" class="suggestion" role="listitem"
+                                data-prompt="Explíqueme el régimen disciplinario docente aplicable a los educadores del sector oficial en Colombia.">
+                            <span class="suggestion__title">Régimen disciplinario docente</span>
+                            <span class="suggestion__hint">Faltas, sanciones y debido proceso</span>
+                        </button>
+                        <button type="button" class="suggestion" role="listitem"
+                                data-prompt="¿Cuál es la ruta de atención integral para la convivencia escolar según la Ley 1620 de 2013?">
+                            <span class="suggestion__title">Ruta de atención Ley 1620 de convivencia escolar</span>
+                            <span class="suggestion__hint">Componentes y protocolos</span>
+                        </button>
+                        <button type="button" class="suggestion" role="listitem"
+                                data-prompt="¿Cómo se deben clasificar y atender las situaciones tipo I, II y III que afectan la convivencia escolar?">
+                            <span class="suggestion__title">Situaciones tipo I, II y III</span>
+                            <span class="suggestion__hint">Clasificación y manejo</span>
+                        </button>
+                        <button type="button" class="suggestion" role="listitem"
+                                data-prompt="¿Qué procedimiento debe seguir la institución para actualizar el manual de convivencia?">
+                            <span class="suggestion__title">Actualizar el manual de convivencia</span>
+                            <span class="suggestion__hint">Participación y aprobación</span>
+                        </button>
+                    </div>
+                </section>
+
+                <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+            </div>
+
+            <form id="prompt-form" class="composer" novalidate>
+                <div class="composer__box">
+                    <label for="prompt-input" class="visually-hidden">Escriba su consulta jurídica</label>
+                    <textarea id="prompt-input" class="composer__input" rows="1" maxlength="8000"
+                              placeholder="Describa su consulta jurídica escolar… (Enter para enviar, Shift+Enter para nueva línea)"></textarea>
+                    <button type="submit" id="send-btn" class="btn btn--primary composer__send" aria-label="Enviar consulta" disabled>
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5L4 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>
+                    </button>
+                </div>
+                <p class="composer__note">Tiza.ia puede cometer errores. Verifique la normativa citada; esta orientación no sustituye la asesoría de un abogado.</p>
+            </form>
+        </main>
+    </div>
+
+    <script src="js/app.js" defer></script>
+</body>
+</html>

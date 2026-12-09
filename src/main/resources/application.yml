@@ -1,0 +1,114 @@
+# ============================================================
+# Tiza.ia - Configuración base (común a todos los perfiles)
+# ============================================================
+spring:
+  application:
+    name: tiza
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    open-in-view: false
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: always
+
+app:
+  security:
+    encryption:
+      # Clave maestra AES-256 para el cifrado en reposo de las consultas (Base64 de 32 bytes).
+      # En prod es OBLIGATORIO definir ENCRYPTION_MASTER_KEY (export ENCRYPTION_MASTER_KEY="$(openssl rand -base64 32)").
+      # Si se pierde o cambia, las consultas ya guardadas NO se pueden descifrar.
+      master-key: ${ENCRYPTION_MASTER_KEY:}
+
+jwt:
+  # Clave HMAC-SHA256: mínimo 32 bytes (256 bits). En prod es OBLIGATORIO definir JWT_SECRET
+  # (por ejemplo: export JWT_SECRET="$(openssl rand -base64 48)"); sin ella la app no arranca.
+  secret: ${JWT_SECRET:}
+  expiration-ms: 86400000
+
+tiza:
+  gemini:
+    # Nunca escribir la clave aquí: se lee de la variable de entorno GEMINI_API_KEY
+    api-key: ${GEMINI_API_KEY:}
+    base-url: https://generativelanguage.googleapis.com/v1beta
+    model: ${GEMINI_MODEL:gemini-3.8-flash}
+    temperature: 0.3
+    max-output-tokens: 2048
+    connect-timeout: 10s
+    read-timeout: 60s
+    system-instruction: >-
+      Eres Tiza.ia, un asistente jurídico para rectores, coordinadores y directivos
+      docentes de instituciones educativas en Colombia. Responde en español, con
+      lenguaje claro y profesional, citando la normativa aplicable (por ejemplo,
+      Ley 115 de 1994, Ley 1620 de 2013, Decreto 1075 de 2015, Código de la Infancia
+      y la Adolescencia) cuando corresponda. Si la información es insuficiente,
+      indícalo y sugiere qué datos faltan. Aclara que tu orientación no sustituye
+      la asesoría de un abogado.
+
+---
+# ============================================================
+# Perfil dev: H2 en memoria + consola web
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:tizadb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+jwt:
+  # Clave SOLO para desarrollo local (puede sobrescribirse con JWT_SECRET)
+  secret: ${JWT_SECRET:tiza-dev-only-jwt-secret-key-change-me-in-production-256bit}
+
+app:
+  security:
+    encryption:
+      # Clave de 32 bytes SOLO para desarrollo local (puede sobrescribirse con ENCRYPTION_MASTER_KEY)
+      master-key: ${ENCRYPTION_MASTER_KEY:tiza-dev-only-aes256-key-32bytes}
+
+logging:
+  level:
+    com.tiza: DEBUG
+
+---
+# ============================================================
+# Perfil prod: PostgreSQL (credenciales por variables de entorno)
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tiza}
+    username: ${DB_USERNAME:tiza}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  h2:
+    console:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+logging:
+  level:
+    com.tiza: INFO
